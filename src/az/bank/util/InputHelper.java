@@ -1,8 +1,10 @@
+
 package az.bank.util;
 
 import java.util.Scanner;
 
 public class InputHelper {
+
     private static final Scanner scanner = new Scanner(System.in);
 
     public static int readInt(String message) {
@@ -16,6 +18,7 @@ public class InputHelper {
             }
         }
     }
+
     public static String readString(String message) {
         while (true) {
             System.out.print(message);
@@ -30,7 +33,15 @@ public class InputHelper {
         }
     }
 
-    public static double readDouble(String s) {
-        return 0;
+    public static double readDouble(String message) {
+        while (true) {
+            System.out.print(message);
+
+            try {
+                return Double.parseDouble(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
     }
 }

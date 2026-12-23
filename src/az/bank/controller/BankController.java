@@ -44,6 +44,7 @@ public class BankController {
         System.out.println("9. Block / Unblock Account");
         System.out.println("10. Apply Monthly Interest");
         System.out.println("11. Close Account");
+        System.out.println("12. New Day");
         System.out.println("0. Exit");
         System.out.println("=================================");
     }
@@ -101,6 +102,10 @@ public class BankController {
 
                     case 11:
                         handleCloseAccount();
+                        break;
+
+                    case 12:
+                        handleNewDay();
                         break;
 
                     case 0:
@@ -295,5 +300,14 @@ public class BankController {
         accountService.closeAccount(accountNumber);
 
         System.out.println("Account closed successfully.");
+    }
+
+    private void handleNewDay() {
+
+        transactionService.resetDailyLimits();
+
+        System.out.println(
+                "Daily withdrawal limits reset successfully."
+        );
     }
 }

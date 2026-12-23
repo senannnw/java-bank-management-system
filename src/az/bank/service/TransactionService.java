@@ -1,4 +1,6 @@
+
 package az.bank.service;
+
 import az.bank.model.Account;
 import az.bank.model.Transaction;
 import az.bank.model.InterestBearing;
@@ -10,6 +12,7 @@ import az.bank.exception.InvalidAmountException;
 import az.bank.exception.AccountBlockedException;
 import az.bank.exception.InsufficientFundsException;
 import az.bank.util.IdGenerator;
+
 import java.util.LinkedList;
 
 public class TransactionService {
@@ -48,6 +51,18 @@ public class TransactionService {
         }
     }
 
+    private void validateDailyLimit(Account account, double amount) {
+
+        if (amount > account.getRemainingDailyLimit()) {
+            throw new BankException(
+                    "Daily withdrawal limit exceeded. Remaining limit: "
+                            + String.format("%.2f",
+                            account.getRemainingDailyLimit())
+                            + " AZN"
+            );
+        }
+    }
+
     public Transaction deposit(String accountNumber, double amount) {
 
         validateAmount(amount);
@@ -80,6 +95,8 @@ public class TransactionService {
 
         validateAccount(account);
 
+        validateDailyLimit(account, amount);
+
         if (!account.canWithdraw(amount)) {
             throw new InsufficientFundsException(
                     account.getBalance(), amount
@@ -87,6 +104,8 @@ public class TransactionService {
         }
 
         account.withdraw(amount);
+
+        account.addDailyWithdrawal(amount);
 
         Transaction transaction = new Transaction(
                 IdGenerator.nextTransactionId(),
@@ -125,6 +144,7 @@ public class TransactionService {
 
             commission = Math.max(amount * 0.01, 0.50);
         }
+
         double totalAmount = amount + commission;
 
         if (!fromAccount.canWithdraw(totalAmount)) {
@@ -132,6 +152,7 @@ public class TransactionService {
                     fromAccount.getBalance(), totalAmount
             );
         }
+
         fromAccount.withdraw(totalAmount);
         toAccount.deposit(amount);
 
@@ -141,10 +162,12 @@ public class TransactionService {
                 amount,
                 from,
                 to,
-                "Transfer successful. Commission: " +
-                        String.format("%.2f", commission) + " AZN"
+                "Transfer successful. Commission: "
+                        + String.format("%.2f", commission) + " AZN"
         );
+
         transactionRepository.save(transaction);
+
         return transaction;
     }
 
@@ -184,5 +207,12 @@ public class TransactionService {
         accountService.getByNumber(accountNumber);
 
         return transactionRepository.findByAccountNumber(accountNumber);
+    }
+
+    public void resetDailyLimits() {
+
+        for (Account account : accountService.getAllAccounts()) {
+            account.resetDailyWithdrawal();
+        }
     }
 }
